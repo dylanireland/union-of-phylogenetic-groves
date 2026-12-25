@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The union of two intersecting strictly informative groves is a grove"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  A grove is a set of groups of species whose evolutionary trees together can determine the relationship of
+  three species that no part of the groups contains. M. Fischer conjectured that the union of two strictly
+  informative groves with a common member is a grove. This repository has a paper that proves the conjecture
+  and two programs that check it on small examples. Not peer reviewed. The programs are under the MIT License.
+  The paper and the text are under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+keywords:
+  - phylogenetic tree
+  - supertree
+  - grove
+  - rooted triple
+  - matroid

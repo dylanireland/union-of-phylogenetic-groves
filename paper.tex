@@ -1,0 +1,523 @@
+% Unions of strictly informative phylogenetic groves. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The union of two intersecting strictly informative groves is a grove}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.1in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\numberwithin{equation}{section}
+
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Unions of strictly informative groves]{The union of two intersecting strictly informative groves is a grove}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05C05, 92D15, 05B35}
+\keywords{phylogenetic tree, supertree, grove, rooted triple, thin set system, matroid}
+
+\begin{document}
+
+\begin{abstract}
+A set of groups of species is called a grove if it has the following property. However the groups are divided into parts, their
+evolutionary trees together can determine the relationship of three species that no part contains, if there are three such species
+at all. An\'e, Eulenstein, Piaggio-Talice and Sanderson introduced groves in 2009 and conjectured that the union of two groves
+with a common member is a grove. Fischer showed that this is false, because the definition admits cases without any new
+information, and conjectured that it is true for strictly informative groves. We prove this. It is enough that the two groves have
+two species in common, and one common species is not enough. The proof rests on a description of all sets of three species that
+can be resolved at all: such a set has to lie in a set $D$ of species for which one can choose $|D|-2$ triples, each inside $D$
+and inside one of the groups, such that any $k\ge1$ of them contain together at least $k+2$ species. This connects groves with
+the thin sets of Huber, Moulton and Steel and with a matroid, and it gives a simple test for strictly informative groves. The main
+tools are the graph of Aho, Sagiv, Szymanski and Ullman and a theorem of Lov\'asz on hypergraphs.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Trees and what they say about three species}
+
+Biologists often have incomplete data. One gene was sequenced for the species $1,2,3$, another one for the
+species $2,3,4$. Each gene gives a tree for its own species, and the trees are then put together. Groves are about the
+question which groups of species can tell something new in this way.
+
+All trees in this paper are rooted and binary, and their leaves have different labels, which we call \emph{taxa}. So a tree has a
+vertex at the top, the root, every vertex that is not a leaf has exactly two children, and the taxa are at the bottom. A single leaf
+is also a tree. If $X$ is a nonempty set of leaves of a tree $T$, then $T|X$ is the tree that $T$ \emph{induces} on $X$: keep only the
+leaves in $X$ and the vertices above them, and then remove every vertex that has only one child and join this child to the vertex above, if
+there is one. For three taxa $a,b,c$ there are three trees, $ab|c$, $ac|b$ and $bc|a$. In $ab|c$ the taxa $a$ and $b$ are the closer relatives:
+their lowest common ancestor lies strictly below the lowest common ancestor of $a$ and $c$, which is also the one of $b$ and $c$. A tree $T$
+\emph{displays} a tree on $X$ if $T|X$ is this tree. A tree is determined by the trees that it induces on three leaves.
+
+A \emph{taxon set} is a finite nonempty set of taxa. Let $\cS$ be a finite set of taxon sets. We call them the \emph{members} of $\cS$, and
+$\LL(\cS)$ is their union. A \emph{topology assignment} on $\cS$ gives a tree $T_X$ with leaf set $X$ for every member $X$ of $\cS$, in such a
+way that there is a tree $T$ with leaf set $\LL(\cS)$ and with $T|X=T_X$ for all $X\in\cS$. Every such $T$ is called a \emph{supertree} of the
+assignment. The assignment \emph{resolves} a set $\{x,y,z\}$ of three taxa if all its supertrees induce the same tree on $\{x,y,z\}$. We say
+that $\{x,y,z\}$ is \emph{resolvable} by $\cS$ if some topology assignment on $\cS$ resolves it. We write $123$ for the set $\{1,2,3\}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.8cm,thick]
+\begin{scope}
+\draw (0,0) -- (1,1.5) -- (2,0);
+\draw (1,0) -- (0.5,0.75);
+\node[below] at (0,0) {$1$};
+\node[below] at (1,0) {$2$};
+\node[below] at (2,0) {$3$};
+\end{scope}
+\begin{scope}[shift={(4,0)}]
+\draw (0,0) -- (1,1.5) -- (2,0);
+\draw (1,0) -- (0.5,0.75);
+\node[below] at (0,0) {$2$};
+\node[below] at (1,0) {$3$};
+\node[below] at (2,0) {$4$};
+\end{scope}
+\begin{scope}[shift={(9,0)}]
+\draw (0,0) -- (1.5,2.25) -- (3,0);
+\draw (1,0) -- (0.5,0.75);
+\draw (2,0) -- (1,1.5);
+\node[below] at (0,0) {$1$};
+\node[below] at (1,0) {$2$};
+\node[below] at (2,0) {$3$};
+\node[below] at (3,0) {$4$};
+\end{scope}
+\end{tikzpicture}
+\caption{The trees $12|3$ and $23|4$ on the left fit together in only one way, shown on the right. So this topology assignment on
+$\{123,234\}$ resolves the sets $124$ and $134$, although neither of them is contained in a member.}\label{fig}
+\end{figure}
+
+\subsection{Groves}
+
+Let $\cS=\cS_1\cup\dots\cup\cS_k$ be a partition of $\cS$ into $k\ge2$ disjoint nonempty blocks. A \emph{cross triple} of the partition is a set
+of three taxa in $\LL(\cS)$ that is contained in none of the sets $\LL(\cS_1),\dots,\LL(\cS_k)$. So nobody who has the data of one block only
+can have a tree that contains all three taxa. The first of the following notions is from \cite{AEPS}, the second one from \cite{F}, and we
+quote both from \cite{F}.
+
+\begin{itemize}
+\item $\cS$ is a \emph{grove} if for every partition of $\cS$ there is no cross triple or at least one cross triple is resolvable by $\cS$.
+\item $\cS$ is a \emph{strictly informative grove} if for every partition of $\cS$ at least one cross triple is resolvable by $\cS$.
+\end{itemize}
+
+The definition in \cite{F} does not say that a partition has at least two blocks, but nothing else can be meant, since a partition with one
+block has no cross triple. A set with one member has no partition, so it is a strictly informative grove in a trivial way. Figure~\ref{fig}
+shows that $\{123,234\}$ is a strictly informative grove. Two groves are said to \emph{intersect} if they have a member in common.
+
+An\'e, Eulenstein, Piaggio-Talice and Sanderson conjectured that the union of two intersecting groves is always a grove. This would mean
+that the maximal groves in a database are disjoint. The conjecture was on the list of open phylogenetic problems of the Isaac Newton
+Institute in 2007, as reported in \cite{F}. Fischer \cite[Proposition 3.9]{F} found that it is false. For example, $\{123,1\}$ and $\{145,1\}$
+are groves, because there are no cross triples, but their union is not a grove. Fischer also considered groves for which at least one
+partition has a resolvable cross triple. They do not behave better \cite[Proposition 3.11]{F}. For strictly informative groves there was
+no counterexample.
+
+\begin{conjecture}[Fischer {\cite[Conjecture 3.13]{F}}]\label{conj}
+The union of two intersecting strictly informative groves is a grove.
+\end{conjecture}
+
+The union need not be strictly informative, by the example $\{123,234\}$ and $\{123,134\}$ in \cite[Proposition 3.12]{F}.
+
+\subsection{Results}
+
+\begin{theorem}\label{thm:main}
+Let $\cS$ and $\cS'$ be strictly informative groves with at least two members each, and let $\LL(\cS)$ and $\LL(\cS')$ have at least two
+common taxa. Then $\cS\cup\cS'$ is a grove. More precisely, every set of three taxa in $\LL(\cS\cup\cS')$ is resolvable by $\cS\cup\cS'$.
+\end{theorem}
+
+Conjecture~\ref{conj} follows. Let $X$ be a common member. If one of the two groves has no other member, then the union is the other grove.
+Otherwise $X$ has at least three taxa by Lemma~\ref{lem:SIG} below, and Theorem~\ref{thm:main} applies. One common taxon is not enough: see
+Section~\ref{sec:examples}.
+
+The proof uses a description of all resolvable sets. For a set $Q$ of three-element sets let $V(Q)$ be the union of its elements. Following
+Huber, Moulton and Steel \cite{HMS} we call $Q$ \emph{thin} if
+\begin{equation}\label{eq:thin}
+  |V(Q')|\ge|Q'|+2\qquad\text{for every nonempty subset $Q'$ of $Q$.}
+\end{equation}
+We call $Q$ \emph{tight} if it is nonempty and thin and $|V(Q)|=|Q|+2$. A single three-element set is tight. Let $\EE(\cS)$ be the
+set of all three-element sets that are contained in a member of $\cS$.
+
+\begin{theorem}\label{thm:char}
+A set $\{x,y,z\}$ of three taxa is resolvable by $\cS$ if and only if $\EE(\cS)$ has a tight subset $Q$ such that $x,y,z\in V(Q)$.
+\end{theorem}
+
+The number $2$ can be motivated as follows. A tree with $d$ leaves has $d-2$ vertices that are neither a leaf nor the root, and one induced tree
+$ab|c$ can fix the place of at most one of them. The theorem says that nothing more than counting is needed.
+
+\begin{theorem}\label{thm:test}
+Let $\cS$ have at least two members. Then $\cS$ is a strictly informative grove if and only if
+\begin{enumerate}
+\item[(i)] every member of $\cS$ has a taxon that lies in no other member, and
+\item[(ii)] $\EE(\cS)$ has a tight subset $Q$ with $V(Q)=\LL(\cS)$.
+\end{enumerate}
+In this case there is one topology assignment on $\cS$ that resolves a cross triple for every partition of $\cS$.
+\end{theorem}
+
+\subsection{Earlier work}
+
+Rooted triples have been used since the algorithm of Aho, Sagiv, Szymanski and Ullman \cite{ASSU}, and Bryant and Steel \cite{BS} studied
+what a set of them implies. Condition \eqref{eq:thin} was studied by Dress and Steel \cite{DS}, who showed that it holds if and only if
+some tree without a root has different medians for the elements of $Q$. Huber, Moulton and Steel \cite[Theorem 1]{HMS} proved that $Q$ is
+thin if and only if every choice of one tree for each element of $Q$ can be displayed by one tree. One direction of this is our
+Lemma~\ref{lem:thin}. It also follows from a theorem of Gr\"unewald \cite{G} on trees without a root. At the end of \cite{HMS} the authors ask for
+connections between thin sets and matroids. Theorem~\ref{thm:char} is one: the thin sets of triples are the independent sets of a matroid,
+and the resolvable sets are the closure of $\EE(\cS)$ in it, see the end of Section~\ref{sec:classes}. A different matroid, for a fixed set of
+trees with three leaves, was found by Seemann and Hellmuth \cite{SH}. Groves have to be distinguished from \emph{decisive} families of
+taxon sets \cite{SS}, for which every topology assignment has only one supertree.
+
+\section{Trees with three leaves}
+
+Let $R$ be a set of trees of the form $ab|c$ with leaves in a finite set $L$. For $D\subseteq L$ let $G(R,D)$ be the graph with vertex set $D$ in
+which $a$ and $b$ are joined by an edge whenever $R$ contains a tree $ab|c$ with $a,b,c\in D$. We say that a tree displays $R$ if it
+displays all elements of $R$.
+
+\begin{lemma}\label{lem:graph}
+\begin{enumerate}
+\item[(a)] There is a tree with leaf set $L$ that displays $R$ if and only if $G(R,D)$ is disconnected for every $D\subseteq L$ with $|D|\ge2$.
+\item[(b)] Suppose that some tree with leaf set $L$ displays $R$ and that $G(R,D)$ has exactly two components. If $\{x,y,z\}\subseteq D$ meets
+both of them, then all trees with leaf set $L$ that display $R$ induce the same tree on $\{x,y,z\}$.
+\item[(c)] Suppose that some tree with leaf set $L$ displays $R$ and that all of these trees induce the same tree on $\{x,y,z\}\subseteq L$. Then there
+is a set $D\subseteq L$ with $x,y,z\in D$ such that $G(R,D)$ has exactly two components.
+\end{enumerate}
+\end{lemma}
+
+Part (a) is from \cite{ASSU} and \cite[Theorem 2]{BS}. Parts (b) and (c) are known too: according to \cite{SH} they are in the thesis of
+D. Bryant of 1997. We give the short proofs.
+
+\begin{proof}
+(a) Let $T$ display $R$, let $|D|\ge2$, and let $v$ be the lowest vertex of $T$ that is above all of $D$. The two children of $v$ split $D$ into two
+nonempty parts. Consider an edge $ab$ of $G(R,D)$ that comes from $ab|c$ with $c\in D$. The lowest common ancestor of $a$ and $c$ is $v$ or lies
+below $v$, and the one of $a$ and $b$ lies strictly below it. So it is not $v$, and $a$ and $b$ are in the same part of $D$. Hence there is no edge
+between the two parts.
+
+For the other direction we use induction on $|L|$. The case $|L|=1$ is clear. Let $|L|\ge2$. Since $G(R,L)$ is disconnected, $L$ is the disjoint
+union of nonempty sets $L_1$ and $L_2$ without edges between them. By induction there are trees $T_i$ with leaf set $L_i$ that display the
+elements of $R$ that have all leaves in $L_i$, for $i=1,2$. Join $T_1$ and $T_2$ under a new root. For $ab|c\in R$ the taxa $a$ and $b$ lie in the same
+set $L_i$. If $c\in L_i$, then $T_i$ displays $ab|c$. If $c\notin L_i$, then the new tree displays $ab|c$ because its root is the lowest common
+ancestor of $a$ and $c$, but not of $a$ and $b$.
+
+(b) Let $T$ display $R$, and let $v$ be as in the proof of (a). The two parts of $D$ have no edges between them, so they are unions of components,
+and so they are the two components. Two of the taxa $x,y,z$ are in one component, say $x$ and $y$, and $z$ is in the other one. Then the lowest
+common ancestor of $x$ and $y$ lies strictly below $v$, which is the one of $x$ and $z$. So $T$ induces $xy|z$, for every $T$.
+
+(c) We may suppose that all of these trees induce $xy|z$. Then no tree with leaf set $L$ displays $R$ and $xz|y$. By (a) there is a set
+$D$ such that the graph for $R$ together with $xz|y$ is connected on $D$, while $G(R,D)$ is disconnected. So $xz|y$ must contribute an edge. This
+means that $x,y,z\in D$ and that the edge $xz$ joins the components of $G(R,D)$ to a connected graph. So there are exactly two components.
+\end{proof}
+
+\begin{lemma}\label{lem:thin}
+Let $Q$ be a thin set of three-element subsets of $L$, and choose for every $e\in Q$ one of the three trees with leaf set $e$. Then there is a tree with
+leaf set $L$ that displays all chosen trees.
+\end{lemma}
+
+\begin{proof}
+Let $R$ be the set of the chosen trees, and let $|D|\ge2$. Every edge of $G(R,D)$ comes from an element of $Q$ that is contained in $D$. Let $Q'$ be the
+set of these elements. If $Q'$ is empty, then $G(R,D)$ has no edge. Otherwise it has at most $|Q'|\le|V(Q')|-2\le|D|-2$ edges. A connected graph
+on $D$ has at least $|D|-1$ edges. So $G(R,D)$ is disconnected, and Lemma~\ref{lem:graph}(a) applies.
+\end{proof}
+
+\section{Proof of Theorem \ref{thm:char}}
+
+The next lemma is a special case of a theorem of Lov\'asz \cite{L}, see also \cite[Theorem 1.3.8]{LP}. We include a proof for this case.
+
+\begin{lemma}\label{lem:pairs}
+Let $Q$ be tight and let $x$ and $z$ be different elements of $V(Q)$. Then one can choose a two-element subset $p(e)$ of every $e\in Q$ such that the
+graph with vertex set $V(Q)$ and edges $p(e)$, $e\in Q$, has exactly two components, one with $x$ and one with $z$.
+\end{lemma}
+
+\begin{proof}
+Let $J$ be the set $Q$ together with one more index $*$, and let $f_*=\{x,z\}$. We consider families of subsets $f_e\subseteq e$, one for every
+$e\in Q$, and write $F(A)$ for the union of the sets $f_i$ with $i\in A$, for $A\subseteq J$. We are interested in the condition
+\begin{equation}\label{eq:hall}
+  |F(A)|\ge|A|+1\qquad\text{for every nonempty }A\subseteq J.
+\end{equation}
+The family $f_e=e$ satisfies it: if $A$ does not contain $*$, then $F(A)=V(A)$ has at least $|A|+2$ elements by \eqref{eq:thin}. If $A=\{*\}$, there
+are two elements. If $A$ consists of $*$ and a nonempty set $A'\subseteq Q$, there are at least $|A'|+2=|A|+1$ elements.
+
+Among all families with \eqref{eq:hall} we take one for which the sum of all $|f_e|$ is as small as possible. By \eqref{eq:hall} for $A=\{e\}$, every $f_e$
+has at least two elements. We claim that it has exactly two. Suppose that $f_e=\{p,q,r\}$ has three elements. By the choice of the family,
+\eqref{eq:hall} becomes false if $f_e$ is replaced by $\{q,r\}$, and it can only become false for sets that contain $e$. So there is a set
+$A_p\subseteq J\setminus\{e\}$ such that $B_p=F(A_p)\cup\{q,r\}$ has at most $|A_p|+1$ elements. In the same way there is a set
+$A_q\subseteq J\setminus\{e\}$ such that $B_q=F(A_q)\cup\{p,r\}$ has at most $|A_q|+1$ elements. The set $B_p\cup B_q$ contains
+$F(A_p\cup A_q\cup\{e\})$, so it has at least $|A_p\cup A_q|+2$ elements by \eqref{eq:hall}. The set $B_p\cap B_q$ contains $F(A_p\cap A_q)$ and $r$,
+so it has at least $|A_p\cap A_q|+1$ elements, by \eqref{eq:hall} if $A_p\cap A_q$ is not empty, and because of $r$ if it is empty. We add up and
+get
+\[
+  |B_p|+|B_q|=|B_p\cup B_q|+|B_p\cap B_q|\ge|A_p\cup A_q|+|A_p\cap A_q|+3=|A_p|+|A_q|+3 .
+\]
+But $|B_p|+|B_q|\le|A_p|+|A_q|+2$, a contradiction. This proves the claim.
+
+Let $p(e)=f_e$. By \eqref{eq:hall} the pairs $p(e)$, $e\in Q$, and $\{x,z\}$ are all different, since two equal pairs have a union with only two
+elements. They contain no cycle, since a cycle with $m$ edges has only $m$ vertices. So they are the edges of a forest on $V(Q)$. The forest has
+$|Q|+1=|V(Q)|-1$ edges, so it is a spanning tree. If we remove the edge $xz$, two components remain, one with $x$ and one with $z$.
+\end{proof}
+
+\begin{proposition}\label{prop:suff}
+Let $Q$ be a tight subset of $\EE(\cS)$, and let $x$ and $z$ be different elements of $V(Q)$. Then there are a topology assignment on $\cS$ and a
+partition of $V(Q)$ into two sets $C_1\ni x$ and $C_2\ni z$ such that the assignment resolves every set of three taxa in $V(Q)$ that
+meets both $C_1$ and $C_2$.
+\end{proposition}
+
+\begin{proof}
+Put $D=V(Q)$ and take the pairs $p(e)$ of Lemma~\ref{lem:pairs}. For $e=\{a,b,c\}$ in $Q$ with $p(e)=\{a,b\}$ we choose the tree $ab|c$. Let $R$ be
+the set of these trees. By Lemma~\ref{lem:thin} there is a tree $T$ with leaf set $\LL(\cS)$ that displays $R$. We take the topology assignment
+$T_X=T|X$ for $X\in\cS$. Let $T'$ be one of its supertrees. Every $e\in Q$ is contained in a member $X$, so $T'|e=(T|X)|e=T|e$. Hence every supertree
+displays $R$. All $e\in Q$ are contained in $D$, so the edges of $G(R,D)$ are exactly the pairs $p(e)$. By Lemma~\ref{lem:pairs} this graph
+has two components $C_1\ni x$ and $C_2\ni z$, and Lemma~\ref{lem:graph}(b) gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:char}]
+If $Q$ is a tight subset of $\EE(\cS)$ with $x,y,z\in V(Q)$, then Proposition~\ref{prop:suff} for $x$ and $z$ gives a topology assignment that
+resolves $\{x,y,z\}$, no matter in which of the two sets $y$ is.
+
+Now let a topology assignment on $\cS$ resolve $\{x,y,z\}$. Let $T$ be one of its supertrees, and let $R$ be the set of the trees $T|e$ for
+$e\in\EE(\cS)$. Since a tree is determined by the trees that it induces on three leaves, a tree with leaf set $\LL(\cS)$ displays $R$ if and only if
+it is a supertree of the assignment. So Lemma~\ref{lem:graph}(c) gives a set $D$ with $x,y,z\in D$ such that $G(R,D)$ has exactly two components. Let
+$F$ be a set of edges of $G(R,D)$ that forms a forest with the same two components. Then $|F|=|D|-2\ge1$. For every edge $f=ab$ in $F$ we
+choose a tree $ab|c$ in $R$ with $c\in D$ and put $q(f)=\{a,b,c\}$. This is an element of $\EE(\cS)$. It determines $f$, because $R$ contains only one
+tree with leaf set $q(f)$. So the set $Q$ of all $q(f)$ with $f\in F$ has $|D|-2$ elements.
+
+We show that $Q$ is thin. Let $Q'$ be a nonempty subset and $D'=V(Q')$. The $|Q'|$ edges $f$ with $q(f)\in Q'$ belong to $G(R,D')$ and
+form a forest on $D'$. By Lemma~\ref{lem:graph}(a) the graph $G(R,D')$ is disconnected, so this forest is not a spanning tree of $D'$, and it
+has at most $|D'|-2$ edges. This is \eqref{eq:thin}. For $Q'=Q$ we get $|D|-2\le|V(Q)|-2$. Since $V(Q)\subseteq D$, this gives $V(Q)=D$. So $Q$ is
+tight and $x,y,z\in V(Q)$.
+\end{proof}
+
+\section{The classes of a family of taxon sets}\label{sec:classes}
+
+Suppose that $\EE(\cS)$ is not empty. Let $I$ be a maximal thin subset of $\EE(\cS)$, let $M_1,\dots,M_r$ be the maximal tight subsets of $I$, both
+with respect to inclusion, and let $V_i=V(M_i)$. We call $V_1,\dots,V_r$ the \emph{classes} of $\cS$.
+
+\begin{lemma}\label{lem:classes}
+\begin{enumerate}
+\item[(a)] Two different classes $V_i$ and $V_j$ have at most one common taxon.
+\item[(b)] Every $e\in\EE(\cS)$ is contained in exactly one class.
+\item[(c)] If $Q$ is a tight subset of $\EE(\cS)$, then $V(Q)$ is contained in one class.
+\item[(d)] A set of three taxa is resolvable by $\cS$ if and only if it is contained in a class. If all three-element subsets of a set $X$ with
+$|X|\ge3$ are resolvable, then $X$ is contained in one class.
+\item[(e)] Every member of $\cS$ with at least three taxa is contained in exactly one class, and every class is the union of the members with at
+least three taxa that it contains.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $M$ and $M'$ be tight subsets of $I$ such that $V(M)$ and $V(M')$ have $c\ge2$ common taxa. Then $|M\cap M'|\le c-2$. This is clear if
+$M\cap M'$ is empty, and otherwise $|M\cap M'|\le|V(M\cap M')|-2\le c-2$. Hence
+\[
+  |M\cup M'|\ge(|V(M)|-2)+(|V(M')|-2)-(c-2)=|V(M\cup M')|-2 ,
+\]
+and equality holds because $I$ is thin. So $M\cup M'$ is tight. For $M=M_i$ and $M'=M_j$ with $i\ne j$ this contradicts the maximality.
+
+(b) If $e\in I$, then $\{e\}$ is tight, so $e$ lies in some $M_i$. Let $e\notin I$. By the choice of $I$, the set $I\cup\{e\}$ is not thin. So it has a
+nonempty subset $M'$ with $|M'|\ge|V(M')|-1$. It contains $e$, because $I$ is thin, and $M=M'\setminus\{e\}$ is not empty, because $\{e\}$ is
+thin. Now
+\[
+  |M|=|M'|-1\ge|V(M')|-2\ge|V(M)|-2\ge|M| .
+\]
+So these numbers are equal, $M$ is tight, and $e\subseteq V(M')=V(M)$, which is contained in a class. Since $e$ has three elements, there is only
+one such class by (a).
+
+(c) Let $D=V(Q)$. For every $i$ let $Q_i$ be the set of all $e\in Q$ with $e\subseteq V_i$, let $A$ be the set of all $i$ for which $Q_i$ is not
+empty, and let $D_i=V(Q_i)\subseteq V_i$ for $i\in A$. By (b), $Q$ is the disjoint union of the sets $Q_i$, $i\in A$, and so $D$ is the union of the
+sets $D_i$. Suppose that $|A|\ge2$. Let $N$ be the union of the sets $M_i$, $i\in A$, and let $W=V(N)$, which is the union of the sets $V_i$, $i\in A$.
+The sets $M_i$ are disjoint by (a). The set $N\subseteq I$ is thin, but it is not tight, since it is larger than a maximal tight set. So
+$|N|\le|W|-3$. On the other hand, with all sums over $i\in A$,
+\begin{align*}
+  |N|&=\sum(|V_i|-2)=\sum(|D_i|-2)+\sum|V_i\setminus D_i|\\
+     &\ge\sum|Q_i|+\sum|V_i\setminus D_i|=|D|-2+\sum|V_i\setminus D_i|\ge|W|-2 .
+\end{align*}
+The first inequality holds because $Q$ is thin, and the last one because $W$ is the union of $D$ and the sets $V_i\setminus D_i$. This is a
+contradiction. So $A$ has only one element $i$, and $D=D_i\subseteq V_i$.
+
+(d) If the set is resolvable, then it is contained in $V(Q)$ for a tight set $Q\subseteq\EE(\cS)$ by Theorem~\ref{thm:char}, and so in a class by (c). The converse
+is Theorem~\ref{thm:char} for $Q=M_i$. For the second statement, let $e$ and $e'$ be three-element subsets of $X$ with two common elements. They are contained in
+classes that have two common taxa, so in the same class by (a). By exchanging one element at a time we can get from every three-element subset of $X$ to
+every other one. So all of them are contained in the same class.
+
+(e) If a member $X$ has at least three taxa, then all its three-element subsets are in $\EE(\cS)$, and they are contained in the same class by (b) and the
+argument in (d). By (a) there is only one class that contains $X$. Every element of $V_i$ lies in some $e\in M_i$, and $e$ is contained in a member $X$ with at least
+three taxa. The class that contains $X$ also contains $e$, so it is $V_i$ by (b).
+\end{proof}
+
+By (d) and (a) the classes are the maximal sets of at least three taxa in which everything is resolvable. So they do not depend on the choice of $I$.
+
+The proof of (b) is an argument from matroid theory. The thin sets of three-element subsets of a finite set are the independent sets of a
+matroid. This is the case $k=1$, $\ell=2$ of the sparse hypergraphs of Streinu and Theran \cite{ST}. In this language $I$ is a basis of $\EE(\cS)$,
+and Theorem~\ref{thm:char} says that a set of three taxa is resolvable by $\cS$ if and only if it is in the closure of $\EE(\cS)$. In other
+words, a set $e$ of three taxa that does not belong to $I$ is resolvable if and only if $I\cup\{e\}$ is not thin. Indeed, if $I\cup\{e\}$ is not
+thin, then $e$ is contained in a class by the argument for (b), which does not use that $e\in\EE(\cS)$. Conversely, if $e\subseteq V_i$ and
+$e\notin I$, then $M_i\cup\{e\}$ is not thin.
+
+Whether a set is thin can be decided in polynomial time \cite{HMS,ST}. So a maximal thin set $I$ can be built up step by step, and then all
+resolvable sets can be found in polynomial time. One can also decide in polynomial time whether $\cS$ is a strictly informative grove, because
+condition (ii) of Theorem~\ref{thm:test} means that $|I|=|\LL(\cS)|-2\ge1$, by Lemma~\ref{lem:classes}(c).
+
+\section{Strictly informative groves}
+
+\begin{lemma}\label{lem:SIG}
+Let $\cS$ be a strictly informative grove with at least two members. Then every member has at least three taxa, and $\LL(\cS)$ is the only class of $\cS$.
+\end{lemma}
+
+\begin{proof}
+If $\EE(\cS)$ is empty, then every tree with leaf set $\LL(\cS)$ is a supertree of every topology assignment, and nothing is resolvable. This is impossible,
+because $\cS$ has a partition. So there are classes $V_1,\dots,V_r$ with $r\ge1$. Let $\cS_0$ be the set of the members with at most two taxa, and for
+$1\le i\le r$ let $\cS_i$ be the set of the members with at least three taxa that are contained in $V_i$. By Lemma~\ref{lem:classes}(e) the sets
+$\cS_0,\dots,\cS_r$ are disjoint, their union is $\cS$, and $\LL(\cS_i)=V_i$ for $i\ge1$. In particular $\cS_1,\dots,\cS_r$ are not empty. Suppose
+that at least two of the sets $\cS_0,\dots,\cS_r$ are not empty. Then these form a partition of $\cS$. By Lemma~\ref{lem:classes}(d) every resolvable set of
+three taxa is contained in some $V_i=\LL(\cS_i)$, so it is not a cross triple. This contradicts the assumption. So $r=1$ and $\cS_0$ is empty, and
+$\LL(\cS)=\LL(\cS_1)=V_1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\cU=\cS\cup\cS'$. By Lemmas~\ref{lem:SIG} and~\ref{lem:classes}(d) all three-element subsets of $\LL(\cS)$ are resolvable by $\cS$. They are also
+resolvable by $\cU$. To see this, let a topology assignment on $\cS$ resolve such a set. Take one of its supertrees and add the taxa of
+$\LL(\cU)$ that are missing in it in any way. This gives a tree $T$ with leaf set $\LL(\cU)$, and we take the topology assignment $T_Y=T|Y$ for
+$Y\in\cU$. If $T'$ is one of its supertrees, then $T'|\LL(\cS)$ is a supertree of the assignment on $\cS$. So the new assignment resolves the set
+too. The same holds for $\cS'$.
+
+By Lemma~\ref{lem:classes}(d) for $\cU$, the set $\LL(\cS)$ is contained in one class of $\cU$, and $\LL(\cS')$ is contained in one class of $\cU$. These two
+classes have at least two common taxa, so they are equal by Lemma~\ref{lem:classes}(a). Hence $\LL(\cU)$ is a class of $\cU$, and all three-element
+subsets of $\LL(\cU)$ are resolvable by $\cU$. In particular every cross triple of every partition of $\cU$ is resolvable, so $\cU$ is a grove.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:test}]
+Let $\cS$ be a strictly informative grove. For a member $X$ the partition into $\{X\}$ and $\cS\setminus\{X\}$ has a cross triple. It is not contained in
+$\LL(\cS\setminus\{X\})$, so $X$ has a taxon that lies in no other member. This is (i). By Lemma~\ref{lem:SIG} the only class of $\cS$ is
+$V(M_1)=\LL(\cS)$, and $M_1$ is tight. This is (ii).
+
+Now suppose that (i) and (ii) hold. Take any two different taxa in $\LL(\cS)=V(Q)$, and let $C_1$, $C_2$ and the topology assignment be as in
+Proposition~\ref{prop:suff} for them. For any partition of $\cS$ let $X$ and $Y$ be members in different blocks, and let $p\in X$ and
+$q\in Y$ be taxa that lie in no other member. If $p$ and $q$ are in different sets $C_i$, let $w$ be any third taxon. If they are in the same
+set $C_i$, let $w$ be a taxon in the other one. Then $\{p,q,w\}$ meets both $C_1$ and $C_2$, so the assignment resolves it. It is a cross
+triple, because only the block of $X$ contains $p$ and only the block of $Y$ contains $q$. The assignment does not depend on the partition.
+\end{proof}
+
+In the situation of Theorem~\ref{thm:main} the set $\LL(\cU)$ is a class of $\cU=\cS\cup\cS'$, so $\cU$ satisfies (ii). Hence $\cU$ is a
+strictly informative grove if and only if every member of $\cU$ has a taxon that lies in no other member of $\cU$.
+
+\section{Examples}\label{sec:examples}
+
+\subsection{One common taxon is not enough}
+The groves $\{123,234\}$ and $\{456,567\}$ are strictly informative and have only the taxon $4$ in common. The partition of their union
+$\cU=\{123,234,456,567\}$ into these two groves has cross triples, for example $125$. We have $\EE(\cU)=\cU$, and this set is thin: two of its
+elements have at least $4$ taxa together, three of them have at least $6$, and all four have $7$. By these numbers the tight subsets are the single sets and
+the two groves, because two elements that do not belong to the same grove have at least $5$ taxa together. So the classes are $1234$ and $4567$, and no
+cross triple of this partition is resolvable. Hence $\cU$ is not a grove. It was known that nothing can be resolved between two blocks with at most
+one common taxon \cite[Lemma 3.3]{F}.
+
+\subsection{Overlaps in single taxa}
+Let $\cS=\{123,145,246,356\}$. Any two members have exactly one taxon in common, a different one for each of the six pairs. By a result of
+\cite{AEPS} that is quoted in \cite[Section 3.3]{F}, such a family is a grove. In our terms $\EE(\cS)=\cS$ is tight with $V(\cS)=\{1,\dots,6\}$, because
+two members have five taxa together and three members have six. So all $20$ sets of three taxa are resolvable. But no member has a taxon of its
+own, so $\cS$ is not strictly informative by Theorem~\ref{thm:test}.
+
+\subsection{A correction}
+Fischer calls $\cS$ a \emph{2-overlap grove} if the graph on $\cS$ in which two members with at least two common taxa are joined is connected. Remark 3.19 of \cite{F}
+says that a strictly informative grove need not be a 2-overlap grove and gives the example $\{236,145,2457\}$. This family is not strictly
+informative. In the partition into $\{236\}$ and $\{145,2457\}$ the two blocks have only the taxon $2$ in common, so no cross triple is resolvable. In our
+terms the classes are $236$ and $12457$. The statement itself is right, and an example is
+\[
+  \{125,\,1346,\,2347\} .
+\]
+It is not a 2-overlap grove, because $125$ has only one common taxon with each of the two others. The taxa $5$, $6$ and $7$ lie in one
+member each. In the order $134,146,234,247,125$ every one of these five sets after the first brings exactly one new taxon. So any $k\ge1$ of
+them have at least $3+(k-1)$ taxa together, all five have seven, and they form a tight set with all taxa. By Theorem~\ref{thm:test} the
+family is a strictly informative grove.
+
+This can also be seen directly. Take a tree in which $1$ and $6$ are the closest relatives, and to which $3$, then $4$, then the pair of $2$
+and $7$, and finally $5$ are joined in this order, and consider the topology assignment that it induces. Its supertrees display $36|4$ and
+$34|7$, and so $36|7$, and $367$ is a cross triple if $1346$ and $2347$ are in different blocks. They also display $13|4$, $34|2$ and $12|5$,
+and so $13|2$ and $13|5$, and $135$ is a cross triple of the partition into $\{125\}$ and $\{1346,2347\}$. Every partition is of one of these two kinds.
+
+\section{Programs}
+
+Two programs accompany this paper as ancillary files. They are written in Python and need no other packages. No proof depends on them. The program
+\file{verify.py} follows the definitions literally: it lists all trees with the given taxa, groups them by the topology assignment that they
+induce, and goes through all partitions. For all strictly informative groves with $4$ and $5$ taxa, and up to a renaming of the taxa with $6$ taxa, it
+checks that the union of two of them with a common member is a grove, it tests Theorem~\ref{thm:main} for pairs with two common taxa and Theorem~\ref{thm:test} for all
+these families, and it checks the examples of Section~\ref{sec:examples}. The program \file{second\_check.py} shares no code with the first one. It compares
+Theorem~\ref{thm:char} and the classes with a test of resolvability by the algorithm of Aho and others, and it builds the pairs of Lemma~\ref{lem:pairs} and the assignment of
+Proposition~\ref{prop:suff} for random tight sets.
+
+\section{Questions}
+
+\begin{enumerate}
+\item[1.] For trees without a root one has to replace sets of three taxa by sets of four, and the number $2$ in \eqref{eq:thin} by $3$. Is
+a set of four taxa resolvable by $\cS$ if and only if it is contained in $V(Q)$ for a set $Q$ of four-element subsets of members with
+$|V(Q)|=|Q|+3$ and $|V(Q')|\ge|Q'|+3$ for all nonempty $Q'\subseteq Q$? The theorem of Gr\"unewald \cite{G} takes the place of
+Lemma~\ref{lem:thin}, but we do not know what could take the place of Lemma~\ref{lem:graph}.
+\item[2.] Can one decide in polynomial time whether $\cS$ is a grove? By Lemma~\ref{lem:classes}(d) it is not a grove if and only if there is a partition with a cross triple
+such that every class is contained in $\LL(\cS_j)$ for some block $\cS_j$.
+\item[3.] For a strictly informative grove one topology assignment is enough for all partitions. Is this true for every grove and all of its partitions that have cross triples?
+\end{enumerate}
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{ASSU}
+A. V. Aho, Y. Sagiv, T. G. Szymanski, and J. D. Ullman, Inferring a tree from lowest common ancestors with an application to the
+optimization of relational expressions, \emph{SIAM J. Comput.} \textbf{10} (1981), 405-421.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+
+\bibitem{AEPS}
+C. An\'e, O. Eulenstein, R. Piaggio-Talice, and M. J. Sanderson, Groves of phylogenetic trees, \emph{Ann. Comb.} \textbf{13} (2009), 139-167.
+\href{https://doi.org/10.1007/s00026-009-0017-x}{doi:10.1007/s00026-009-0017-x}.
+
+\bibitem{BS}
+D. Bryant and M. Steel, Extension operations on sets of leaf-labelled trees, \emph{Adv. in Appl. Math.} \textbf{16} (1995), 425-453.
+\href{https://doi.org/10.1006/aama.1995.1020}{doi:10.1006/aama.1995.1020}.
+
+\bibitem{DS}
+A. Dress and M. Steel, A Hall-type theorem for triplet set systems based on medians in trees, \emph{Appl. Math. Lett.} \textbf{22} (2009),
+1789-1792. \href{https://arxiv.org/abs/0906.4271}{arXiv:0906.4271}.
+
+\bibitem{F}
+M. Fischer, Mathematical aspects of phylogenetic groves, \emph{Ann. Comb.} \textbf{17} (2013), 295-310. The numbers of statements refer to
+\href{https://arxiv.org/abs/1104.2562v1}{arXiv:1104.2562v1}.
+
+\bibitem{G}
+S. Gr\"unewald, Slim sets of binary trees, \emph{J. Combin. Theory Ser. A} \textbf{119} (2012), 323-330.
+\href{https://arxiv.org/abs/1006.5280}{arXiv:1006.5280}.
+
+\bibitem{HMS}
+K. T. Huber, V. Moulton, and M. Steel, Phylogenetic flexibility via Hall-type inequalities and submodularity, \emph{Bull. Math. Biol.}
+\textbf{81} (2019), 598-617. \href{https://arxiv.org/abs/1710.08946}{arXiv:1710.08946}.
+
+\bibitem{L}
+L. Lov\'asz, A generalization of K\"onig's theorem, \emph{Acta Math. Acad. Sci. Hungar.} \textbf{21} (1970), 443-446.
+\href{https://doi.org/10.1007/BF01894789}{doi:10.1007/BF01894789}.
+
+\bibitem{LP}
+L. Lov\'asz and M. D. Plummer, \emph{Matching Theory}, North-Holland, Amsterdam, 1986.
+
+\bibitem{SH}
+C. R. Seemann and M. Hellmuth, The matroid structure of representative triple sets and triple-closure computation, \emph{European J. Combin.}
+\textbf{70} (2018), 384-407. \href{https://arxiv.org/abs/1707.01667}{arXiv:1707.01667}.
+
+\bibitem{SS}
+M. Steel and M. J. Sanderson, Characterizing phylogenetically decisive taxon coverage, \emph{Appl. Math. Lett.} \textbf{23} (2010), 82-86.
+\href{https://arxiv.org/abs/0906.4875}{arXiv:0906.4875}.
+
+\bibitem{ST}
+I. Streinu and L. Theran, Sparse hypergraphs and pebble game algorithms, \emph{European J. Combin.} \textbf{30} (2009), 1944-1964.
+\href{https://arxiv.org/abs/math/0703921}{arXiv:math/0703921}.
+
+\end{thebibliography}
+
+\end{document}
