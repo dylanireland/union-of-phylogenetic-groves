@@ -58,7 +58,7 @@ to a renaming of the species).
     python3 second_check.py
 
 This takes about 15 seconds. It shares no code with the first program. It compares the counting rule with the algorithm of Aho, Sagiv,
-Szymanski and Ullman [3] on random examples, and it carries out the construction in the proof. Both programs run on GitHub after every change.
+Szymanski and Ullman [3] on random examples, and it carries out the construction in the proof.
 
 The programs only cover small cases. That the statement holds for every number of species rests on the proof, which does not use them.
 
