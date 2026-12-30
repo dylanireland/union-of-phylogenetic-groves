@@ -7,6 +7,8 @@ different groups, taken together, tell something new? C. Ané, O. Eulenstein, R.
 question in 2009 with a notion that they called a grove [1]. M. Fischer made a conjecture about it [2]. The paper in this repository,
 [paper.tex](paper.tex), proves the conjecture.
 
+The paper is on Hexagon: [hexagon:2612.11871](https://hexagonmath.org/2612.11871).
+
 ## An example
 
 One tree has the species 1, 2, 3 and says that 1 and 2 are closest. Another one has 2, 3, 4 and says that 2 and 3 are closest. There is
