@@ -380,6 +380,15 @@ three taxa is contained in some $V_i=\LL(\cS_i)$, so it is not a cross triple. T
 $\LL(\cS)=\LL(\cS_1)=V_1$.
 \end{proof}
 
+The same argument gives a test for all groves. A set $\cS$ is a grove if and only if every set of three taxa in $\LL(\cS)$ is resolvable by $\cS$,
+that is, if and only if $|\LL(\cS)|\le2$ or $\LL(\cS)$ is a class of $\cS$. If all these sets are resolvable, then $\cS$ is a grove by definition. Now let
+$t\subseteq\LL(\cS)$ be a set of three taxa that is not resolvable. By Lemma~\ref{lem:classes}(d) it is contained in no class. Divide $\cS$ into the
+sets $\cS_1,\dots,\cS_r$ of the proof above, with $r=0$ if $\EE(\cS)$ is empty, and the sets $\{X\}$ for all members $X$ with at most two taxa. The taxa
+of every block form a class or a set with at most two elements, so no block has all three taxa of $t$. Hence there are at least two blocks, and $t$ is a
+cross triple. Every resolvable set of three taxa is contained in some $V_i=\LL(\cS_i)$, so no cross triple is resolvable, and $\cS$ is not a grove.
+If $|\LL(\cS)|\ge3$, then $\LL(\cS)$ is a class if and only if $\EE(\cS)$ is not empty and $|I|=|\LL(\cS)|-2$. So one can decide in polynomial time whether
+$\cS$ is a grove, see the end of Section~\ref{sec:classes}.
+
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Let $\cU=\cS\cup\cS'$. By Lemmas~\ref{lem:SIG} and~\ref{lem:classes}(d) all three-element subsets of $\LL(\cS)$ are resolvable by $\cS$. They are also
 resolvable by $\cU$. To see this, let a topology assignment on $\cS$ resolve such a set. Take one of its supertrees and add the taxa of
@@ -458,9 +467,7 @@ Proposition~\ref{prop:suff} for random tight sets.
 a set of four taxa resolvable by $\cS$ if and only if it is contained in $V(Q)$ for a set $Q$ of four-element subsets of members with
 $|V(Q)|=|Q|+3$ and $|V(Q')|\ge|Q'|+3$ for all nonempty $Q'\subseteq Q$? The theorem of Gr\"unewald \cite{G} takes the place of
 Lemma~\ref{lem:thin}, but we do not know what could take the place of Lemma~\ref{lem:graph}.
-\item[2.] Can one decide in polynomial time whether $\cS$ is a grove? By Lemma~\ref{lem:classes}(d) it is not a grove if and only if there is a partition with a cross triple
-such that every class is contained in $\LL(\cS_j)$ for some block $\cS_j$.
-\item[3.] For a strictly informative grove one topology assignment is enough for all partitions. Is this true for every grove and all of its partitions that have cross triples?
+\item[2.] For a strictly informative grove one topology assignment is enough for all partitions. Is this true for every grove and all of its partitions that have cross triples?
 \end{enumerate}
 
 \subsection*{Acknowledgments}
